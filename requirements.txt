@@ -1,0 +1,5 @@
+# The HTTP server and application code use Python's standard library.
+# These packages provide the YouTube and local speech workers.
+yt-dlp>=2026.10.26
+yt-chat-downloader==0.0.3
+faster-whisper>=1.1,<2

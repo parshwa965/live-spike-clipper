@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>WhatDaClip Live v2</title>
+  <link rel="icon" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/" aria-label="WhatDaClip Live v2 home">WhatDaClip<span>Live v2</span></a>
+      <nav class="tabs" role="tablist" aria-label="Workspace">
+        <button id="live-tab" role="tab" aria-selected="true" aria-controls="live-panel" type="button">Live clipper</button>
+        <button id="editor-tab" role="tab" aria-selected="false" aria-controls="editor-panel" tabindex="-1" type="button">Editor</button>
+      </nav>
+      <span class="local-label">Local workspace</span>
+    </div>
+  </header>
+
+  <main id="workspace" class="workspace">
+    <div id="request-error" class="notice error-notice" role="alert" hidden></div>
+
+    <section id="live-panel" role="tabpanel" aria-labelledby="live-tab">
+      <div class="live-grid">
+        <section class="recording-panel panel" aria-label="Recording controls">
+          <form id="stream-form">
+            <label for="stream-url">YouTube live URL</label>
+            <div class="stream-input-row">
+              <input id="stream-url" type="text" inputmode="url" required placeholder="youtube.com/@streamer/live" autocomplete="off" spellcheck="false">
+              <button id="start-button" class="button primary" type="submit">Start</button>
+              <button id="stop-button" class="button quiet" type="button" disabled>Stop</button>
+            </div>
+          </form>
+
+          <div class="recording-summary">
+            <div>
+              <h1 id="streamer-name">Start a livestream</h1>
+              <p id="recording-detail" class="secondary">Recording status will appear here.</p>
+            </div>
+            <span id="recording-status" class="status-pill">Idle</span>
+          </div>
+          <div id="recording-error" class="notice error-notice" role="status" hidden></div>
+          <p id="recording-note" class="small secondary" hidden></p>
+
+          <div class="clip-action">
+            <button id="clip-button" class="clip-button" type="button" disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M15 4v16M4 9h5M4 15h5M15 9h5M15 15h5"/></svg>
+              <span>CLIP</span>
+            </button>
+            <div class="clip-window">
+              <p class="window-label">20s before · 40s after</p>
+              <p id="moment-feedback" class="secondary" aria-live="polite">Start recording to save a moment.</p>
+            </div>
+          </div>
+
+          <div class="recording-options">
+            <div class="field">
+              <div class="label-row"><label for="audio-delay">Audio delay</label><output id="audio-delay-value" for="audio-delay">+0.50s</output></div>
+              <input id="audio-delay" type="range" min="-1" max="2.5" step="0.05" value="0.5">
+              <div class="range-labels"><span>−1.0s</span><span>+2.50s</span></div>
+            </div>
+            <div class="field">
+              <label for="landscape-mode">Landscape cuts</label>
+              <select id="landscape-mode"><option value="source">Source quality (copy)</option><option value="synced">Sync corrected</option></select>
+            </div>
+          </div>
+          <p class="small secondary">Audio delay applies to reel exports and sync-corrected cuts.</p>
+        </section>
+
+        <section class="chat-panel panel" aria-labelledby="chat-heading">
+          <div class="section-heading"><h2 id="chat-heading">Live chat</h2><span id="chat-status" class="status-pill">Idle</span></div>
+          <div class="chat-rate"><strong id="chat-count">0</strong><span>messages / 10s</span></div>
+          <canvas id="chat-chart" width="600" height="150" role="img" aria-label="Chat counts across the last five minutes"></canvas>
+          <div class="chat-context"><span id="baseline-status">Five-minute baseline starts with recording.</span><span id="last-spike">Last spike —</span></div>
+          <p id="chat-error" class="small warning-text" hidden></p>
+          <div id="chat-messages" class="chat-messages" role="log" aria-label="Recent live chat" aria-live="off"><p class="empty-copy">Chat messages appear when the stream connects.</p></div>
+        </section>
+      </div>
+
+      <section class="clips-section panel" aria-labelledby="clips-heading">
+        <div class="section-heading">
+          <h2 id="clips-heading">Clips</h2>
+          <div class="table-filters">
+            <label class="sr-only" for="live-streamer-filter">Filter streamer</label><select id="live-streamer-filter"><option value="">All streamers</option></select>
+            <label class="sr-only" for="live-kind-filter">Filter clip type</label><select id="live-kind-filter"><option value="">All clips</option><option value="manual">Manual</option><option value="strong">Strong spikes</option><option value="medium">Medium spikes</option></select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">Clip</th><th scope="col">Streamer / time</th><th scope="col">Type</th><th scope="col">Duration</th><th scope="col">Size</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+            <tbody id="clip-table-body"><tr><td colspan="6" class="empty-table">Clips appear after a saved moment has enough recorded video.</td></tr></tbody>
+          </table>
+        </div>
+        <div id="pending-moments" class="pending-moments" aria-live="polite" hidden></div>
+      </section>
+    </section>
+
+    <section id="editor-panel" role="tabpanel" aria-labelledby="editor-tab" hidden>
+      <div class="editor-grid">
+        <aside class="inbox-panel panel" aria-labelledby="inbox-heading">
+          <div class="section-heading"><h2 id="inbox-heading">Clip inbox</h2><span id="inbox-count" class="count-label">0</span></div>
+          <label class="sr-only" for="inbox-search">Search clips</label><input id="inbox-search" type="search" placeholder="Search streamer or clip">
+          <label class="sr-only" for="inbox-kind-filter">Filter inbox type</label><select id="inbox-kind-filter"><option value="">All clips</option><option value="manual">Manual</option><option value="strong">Strong spikes</option><option value="medium">Medium spikes</option></select>
+          <div id="clip-inbox" class="clip-inbox"><p class="empty-copy">Record a stream and save a clip to start editing.</p></div>
+        </aside>
+
+        <section class="preview-panel" aria-label="Clip preview">
+          <div class="preview-toolbar"><div class="segmented-control" aria-label="Preview mode"><button id="source-mode" type="button" aria-pressed="true">Source</button><button id="reel-mode" type="button" aria-pressed="false">Reel preview</button></div><span id="preview-resolution" class="small secondary">Select a clip</span></div>
+          <div id="preview-stage" class="preview-stage">
+            <div id="preview-empty" class="preview-empty"><svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="10" width="32" height="28" rx="3"/><path d="m20 18 11 6-11 6z"/></svg><p>Select a clip from the inbox</p></div>
+            <video id="source-video" controls preload="metadata" playsinline hidden></video>
+            <canvas id="reel-canvas" width="1080" height="1920" aria-label="Vertical reel preview" hidden></canvas>
+            <audio id="preview-audio" preload="metadata"></audio>
+          </div>
+          <div id="custom-player" class="custom-player" hidden><button id="play-preview" class="button quiet" type="button">Play</button><label class="sr-only" for="playhead">Preview position</label><input id="playhead" type="range" min="0" max="60" step="0.01" value="0"><output id="playhead-time" for="playhead">0:00</output></div>
+          <p id="selected-filename" class="preview-filename small secondary">Full source frame stays visible in the vertical layout.</p>
+          <section id="transcript-section" class="transcript-section" aria-labelledby="transcript-heading" hidden><div class="section-heading"><h2 id="transcript-heading">Transcript</h2><span id="transcript-language" class="small secondary"></span></div><div id="transcript-words" class="transcript-words"></div></section>
+        </section>
+
+        <aside class="edit-panel panel" aria-labelledby="edit-heading">
+          <h2 id="edit-heading">Edit plan</h2>
+          <p id="clip-details" class="secondary">Select a clip to inspect its duration and source quality.</p>
+          <button id="analyse-button" class="button primary full-width" type="button" disabled>Analyse clip</button>
+          <p id="analysis-description" class="small secondary">Local Whisper supplies timed words, a suggested hook, and a 45–60s segment.</p>
+          <div id="editor-error" class="notice error-notice" role="status" hidden></div>
+          <form id="edit-form">
+            <fieldset id="edit-fields" disabled>
+              <div class="field"><label for="hook-text">Hook text · first 3.5s</label><input id="hook-text" type="text" maxlength="64" required placeholder="Analyse to suggest a hook"></div>
+              <div class="trim-fields"><div class="field"><label for="segment-start">Start (s)</label><input id="segment-start" type="number" min="0" step="0.1" value="0" required></div><div class="field"><label for="segment-duration">Duration (s)</label><input id="segment-duration" type="number" min="45" max="60" step="0.1" value="60" required></div></div>
+              <div class="field"><div class="label-row"><label for="editor-audio-delay">Audio delay</label><output id="editor-delay-value" for="editor-audio-delay">+0.50s</output></div><input id="editor-audio-delay" type="range" min="-1" max="2.5" step="0.05" value="0.5"></div>
+              <label class="checkbox-label"><input id="reaction-motion" type="checkbox" checked>Reaction punch-in and slow zoom</label>
+              <p class="small secondary">The complete source frame sits over a blurred background. Captions use the space beneath it.</p>
+            </fieldset>
+            <button id="export-button" class="button primary full-width export-button" type="submit" disabled>Export Reel</button>
+          </form>
+          <div id="job-progress" class="job-progress" aria-live="polite" hidden><div class="label-row"><span id="job-message">Working</span><span id="job-percent"></span></div><progress id="job-progress-bar" max="100" value="0">0%</progress></div>
+          <details id="plan-details" class="plan-details" hidden><summary>View JSON timeline</summary><pre id="plan-json"></pre></details>
+        </aside>
+      </div>
+
+      <section class="exports-section panel" aria-labelledby="exports-heading"><div class="section-heading"><h2 id="exports-heading">Exports</h2><span class="small secondary">1080 × 1920 · 60fps</span></div><div id="export-list" class="export-list"><p class="empty-copy">Finished reels and their JSON timelines appear here.</p></div></section>
+    </section>
+    <footer class="workspace-footer"><span id="storage-location">Loading local video storage…</span><span>WhatDaClip!!</span></footer>
+  </main>
+</body>
+</html>

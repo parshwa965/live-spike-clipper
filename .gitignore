@@ -1,0 +1,40 @@
+# Virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Recordings, clips, exports and analysis output — never commit these
+CLIPS/
+exports/
+analysis/
+data/
+.work/
+*.mp4
+*.ts
+*.mkv
+*.webm
+*.wav
+*.mp3
+
+# Local Whisper models (downloaded once with `app.py --prepare-whisper`)
+models/
+
+# Browser cookies and credentials — never commit
+cookies.txt
+.env
+*.pem
+*.key
+
+# Runtime state
+.app-lock.json
+
+# Editor / OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Codex skill workspace metadata
+.impeccable/

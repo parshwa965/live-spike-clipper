@@ -1,0 +1,6 @@
+body { margin: 0; padding: 18px; width: 290px; color: #162a4c; background: #f2f5fc; font: 13px/1.5 "Segoe UI", sans-serif; }
+button { width: 100%; background: #1944a7; color: #fff; border: 0; border-radius: 7px; padding: 12px 14px; font: 600 13px/1.4 "Segoe UI", sans-serif; cursor: pointer; }
+button:hover { background: #113274; }
+button:disabled { background: #b6c5e5; cursor: default; }
+button:focus-visible { outline: 3px solid #efb625; outline-offset: 3px; }
+p { margin: 12px 0 0; overflow-wrap: anywhere; }
